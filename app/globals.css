@@ -1,26 +1,111 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --primary: #972B15;
+  --on-primary: #FFFFFF;
+  --primary-container: #B8432A;
+  --on-primary-container: #FFE6E0;
+  --secondary: #396754;
+  --on-secondary: #FFFFFF;
+  --secondary-container: #BBEDD5;
+  --on-secondary-container: #204F3D;
+  --tertiary: #794500;
+  --on-tertiary: #FFFFFF;
+  --error: #BA1A1A;
+  --on-error: #FFFFFF;
+  --error-container: #FFDAD6;
+  --on-error-container: #93000A;
+  --background: #E7EEFC;
+  --on-background: #141C26;
+  --surface: #E7EEFC;
+  --surface-dim: #D3DAE8;
+  --surface-bright: #F4F7FE;
+  --surface-container-low: #EDF2FC;
+  --surface-container: #E7EEFC;
+  --surface-container-high: #DEE6F5;
+  --on-surface: #141C26;
+  --on-surface-variant: #575F6A;
+  --outline: #707883;
+  --outline-variant: #C4CEDF;
+  --shadow: #A4ACB8;
+
+  --soft-shadow-extruded: -6px -6px 14px rgba(255, 255, 255, 0.85), 6px 6px 14px rgba(164, 172, 184, 0.45);
+  --soft-shadow-recessed: inset 4px 4px 8px rgba(164, 172, 184, 0.45), inset -4px -4px 8px rgba(255, 255, 255, 0.85);
 }
 
 @theme inline {
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-secondary: var(--secondary);
+  --color-on-secondary: var(--on-secondary);
+  --color-error: var(--error);
+  --color-on-error: var(--on-error);
+  --color-error-container: var(--error-container);
+  --color-on-error-container: var(--on-error-container);
   --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-on-background: var(--on-background);
+  --color-surface: var(--surface);
+  --color-surface-low: var(--surface-container-low);
+  --color-surface-bright: var(--surface-bright);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-sans: var(--font-instrument-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-source-code-pro), ui-monospace, monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--background);
+  color: var(--on-background);
+  font-family: var(--font-sans);
+}
+
+.soft-extruded {
+  background-color: var(--surface);
+  box-shadow: var(--soft-shadow-extruded);
+}
+
+.soft-recessed {
+  background-color: var(--surface-container-low);
+  box-shadow: var(--soft-shadow-recessed);
+}
+
+.soft-button-primary {
+  background-color: var(--primary);
+  color: var(--on-primary);
+  box-shadow: -4px -4px 10px rgba(255, 255, 255, 0.7), 4px 4px 12px rgba(151, 43, 21, 0.35);
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out, background-color 120ms ease-out;
+}
+
+.soft-button-primary:hover:not(:disabled) {
+  background-color: var(--primary-container);
+}
+
+.soft-button-primary:active:not(:disabled) {
+  transform: scale(0.99);
+  box-shadow: inset 3px 3px 6px rgba(99, 14, 0, 0.45), inset -2px -2px 5px rgba(255, 180, 164, 0.25);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 3mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
 }

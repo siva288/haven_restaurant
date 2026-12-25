@@ -1,0 +1,178 @@
+CREATE TABLE IF NOT EXISTS staff_users (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  full_name VARCHAR(120) NOT NULL,
+  role ENUM('manager', 'host', 'kitchen') NOT NULL DEFAULT 'manager',
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS staff_sessions (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT UNSIGNED NOT NULL,
+  token VARCHAR(512) NOT NULL,
+  expires_at DATETIME NOT NULL,
+  revoked_at DATETIME NULL DEFAULT NULL,
+  user_agent VARCHAR(255) NULL DEFAULT NULL,
+  ip_address VARCHAR(45) NULL DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY idx_staff_sessions_token (token),
+  KEY idx_staff_sessions_user_id (user_id),
+  KEY idx_staff_sessions_expires_at (expires_at),
+  CONSTRAINT fk_staff_sessions_user
+    FOREIGN KEY (user_id) REFERENCES staff_users (id)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS menu_categories (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL UNIQUE,
+  slug VARCHAR(120) NOT NULL UNIQUE,
+  sort_order INT NOT NULL DEFAULT 0,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_by BIGINT UNSIGNED NULL DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_menu_categories_sort (sort_order, name),
+  CONSTRAINT fk_menu_categories_user
+    FOREIGN KEY (created_by) REFERENCES staff_users (id)
+    ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS menu_items (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  category_id BIGINT UNSIGNED NOT NULL,
+  name VARCHAR(150) NOT NULL,
+  price_cents INT UNSIGNED NOT NULL,
+  description TEXT NULL,
+  is_available BOOLEAN NOT NULL DEFAULT TRUE,
+  created_by BIGINT UNSIGNED NULL DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_menu_items_category (category_id),
+  KEY idx_menu_items_available (is_available),
+  CONSTRAINT fk_menu_items_category
+    FOREIGN KEY (category_id) REFERENCES menu_categories (id)
+    ON DELETE RESTRICT,
+  CONSTRAINT fk_menu_items_user
+    FOREIGN KEY (created_by) REFERENCES staff_users (id)
+    ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS restaurant_settings (
+  id TINYINT UNSIGNED NOT NULL PRIMARY KEY DEFAULT 1,
+  restaurant_name VARCHAR(150) NOT NULL DEFAULT 'Haven Restaurant',
+  logo_url MEDIUMTEXT NULL DEFAULT NULL,
+  phone VARCHAR(40) NULL DEFAULT NULL,
+  email VARCHAR(255) NULL DEFAULT NULL,
+  gstin VARCHAR(15) NULL DEFAULT NULL,
+  address TEXT NULL,
+  updated_by BIGINT UNSIGNED NULL DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_restaurant_settings_user
+    FOREIGN KEY (updated_by) REFERENCES staff_users (id)
+    ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS staff_salaries (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  staff_name VARCHAR(150) NOT NULL,
+  salary DECIMAL(12, 2) NOT NULL,
+  created_by BIGINT UNSIGNED NULL DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_staff_salaries_created_at (created_at),
+  CONSTRAINT fk_staff_salaries_user
+    FOREIGN KEY (created_by) REFERENCES staff_users (id)
+    ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS grocery_expenses (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  item_name VARCHAR(150) NOT NULL,
+  amount DECIMAL(12, 2) NOT NULL,
+  created_by BIGINT UNSIGNED NULL DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_grocery_expenses_created_at (created_at),
+  CONSTRAINT fk_grocery_expenses_user
+    FOREIGN KEY (created_by) REFERENCES staff_users (id)
+    ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS restaurant_tables (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  created_by BIGINT UNSIGNED NULL DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_restaurant_tables_name (name),
+  CONSTRAINT fk_restaurant_tables_user
+    FOREIGN KEY (created_by) REFERENCES staff_users (id)
+    ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS restaurant_attenders (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  created_by BIGINT UNSIGNED NULL DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_restaurant_attenders_name (name),
+  CONSTRAINT fk_restaurant_attenders_user
+    FOREIGN KEY (created_by) REFERENCES staff_users (id)
+    ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS bills (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  bill_code VARCHAR(32) NOT NULL UNIQUE,
+  table_id BIGINT UNSIGNED NULL DEFAULT NULL,
+  table_name VARCHAR(100) NULL DEFAULT NULL,
+  attender_id BIGINT UNSIGNED NULL DEFAULT NULL,
+  attender_name VARCHAR(100) NULL DEFAULT NULL,
+  total_items INT UNSIGNED NOT NULL DEFAULT 0,
+  total_amount DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+  created_by BIGINT UNSIGNED NULL DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_bills_created_at (created_at),
+  KEY idx_bills_table_id (table_id),
+  KEY idx_bills_attender_id (attender_id),
+  CONSTRAINT fk_bills_table
+    FOREIGN KEY (table_id) REFERENCES restaurant_tables (id)
+    ON DELETE SET NULL,
+  CONSTRAINT fk_bills_attender
+    FOREIGN KEY (attender_id) REFERENCES restaurant_attenders (id)
+    ON DELETE SET NULL,
+  CONSTRAINT fk_bills_user
+    FOREIGN KEY (created_by) REFERENCES staff_users (id)
+    ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS bill_items (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  bill_id BIGINT UNSIGNED NOT NULL,
+  menu_item_id BIGINT UNSIGNED NULL DEFAULT NULL,
+  category_id BIGINT UNSIGNED NULL DEFAULT NULL,
+  category_name VARCHAR(100) NULL DEFAULT NULL,
+  item_name VARCHAR(150) NOT NULL,
+  unit_amount DECIMAL(12, 2) NOT NULL,
+  quantity INT UNSIGNED NOT NULL DEFAULT 1,
+  amount DECIMAL(12, 2) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_bill_items_bill_id (bill_id),
+  KEY idx_bill_items_category_id (category_id),
+  CONSTRAINT fk_bill_items_bill
+    FOREIGN KEY (bill_id) REFERENCES bills (id)
+    ON DELETE CASCADE,
+  CONSTRAINT fk_bill_items_menu_item
+    FOREIGN KEY (menu_item_id) REFERENCES menu_items (id)
+    ON DELETE SET NULL,
+  CONSTRAINT fk_bill_items_category
+    FOREIGN KEY (category_id) REFERENCES menu_categories (id)
+    ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
