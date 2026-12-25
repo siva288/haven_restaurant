@@ -34,3 +34,15 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+
+deploy
+cd C:\xampp\apache\bin
+httpd.exe -k install -n "Apache2.4"
+net start Apache2.4
+sc query Apache2.4
+
+cd C:\xampp\mysql\bin
+mysqld.exe --install mysql --defaults-file="C:\xampp\mysql\bin\my.ini"
+net start mysql
+sc query mysql
