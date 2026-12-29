@@ -13,6 +13,7 @@ import {
   type StaffSalaryRecord,
 } from "@/components/expense/types";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { SoftTabs } from "@/components/ui/SoftTabs";
 
 export function ExpenseClient() {
   const now = new Date();
@@ -130,66 +131,52 @@ export function ExpenseClient() {
         title="Expense"
         subtitle="Track monthly staff salaries and daily grocery purchases."
         actions={
-          <div
-            role="tablist"
-            aria-label="Expense categories"
-            className="soft-recessed rounded-full p-1 flex items-center gap-1"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "staff"}
-              onClick={() => setActiveTab("staff")}
-              className={`rounded-full px-5 h-9 flex items-center gap-2 text-[13px] font-semibold transition-all duration-150 cursor-pointer ${
-                activeTab === "staff"
-                  ? "soft-extruded text-primary"
-                  : "text-on-surface-variant hover:text-on-surface"
-              }`}
-            >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-4 h-4"
-              >
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-              </svg>
-              <span>Staff</span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "grocery"}
-              onClick={() => setActiveTab("grocery")}
-              className={`rounded-full px-5 h-9 flex items-center gap-2 text-[13px] font-semibold transition-all duration-150 cursor-pointer ${
-                activeTab === "grocery"
-                  ? "soft-extruded text-primary"
-                  : "text-on-surface-variant hover:text-on-surface"
-              }`}
-            >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-4 h-4"
-              >
-                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
-                <path d="M3 6h18" />
-                <path d="M16 10a4 4 0 0 1-8 0" />
-              </svg>
-              <span>Grocery</span>
-            </button>
-          </div>
+          <SoftTabs<ExpenseTab>
+            ariaLabel="Expense categories"
+            activeTab={activeTab}
+            onChange={setActiveTab}
+            tabs={[
+              {
+                id: "staff",
+                label: "Staff",
+                icon: (
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="w-4 h-4"
+                  >
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                  </svg>
+                ),
+              },
+              {
+                id: "grocery",
+                label: "Grocery",
+                icon: (
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="w-4 h-4"
+                  >
+                    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                    <path d="M3 6h18" />
+                    <path d="M16 10a4 4 0 0 1-8 0" />
+                  </svg>
+                ),
+              },
+            ]}
+          />
         }
       />
 
@@ -203,40 +190,42 @@ export function ExpenseClient() {
         totalGroceryCount={totalGroceryCount}
       />
 
-      {activeTab === "staff" ? (
-        <StaffExpenseTab
-          records={staffRecords}
-          loading={loadingStaff}
-          search={staffSearch}
-          filterMode={staffFilterMode}
-          month={staffMonth}
-          year={staffYear}
-          fromDate={staffFrom}
-          toDate={staffTo}
-          currentYear={currentYear}
-          onSearchChange={setStaffSearch}
-          onFilterModeChange={setStaffFilterMode}
-          onMonthChange={setStaffMonth}
-          onYearChange={setStaffYear}
-          onFromDateChange={setStaffFrom}
-          onToDateChange={setStaffTo}
-          onRefresh={() => setStaffRefreshKey((k) => k + 1)}
-        />
-      ) : (
-        <GroceryExpenseTab
-          records={groceryRecords}
-          loading={loadingGrocery}
-          search={grocerySearch}
-          filterMode={groceryFilterMode}
-          fromDate={groceryFrom}
-          toDate={groceryTo}
-          onSearchChange={setGrocerySearch}
-          onFilterModeChange={setGroceryFilterMode}
-          onFromDateChange={setGroceryFrom}
-          onToDateChange={setGroceryTo}
-          onRefresh={() => setGroceryRefreshKey((k) => k + 1)}
-        />
-      )}
+      <div key={activeTab} className="tab-panel-enter">
+        {activeTab === "staff" ? (
+          <StaffExpenseTab
+            records={staffRecords}
+            loading={loadingStaff}
+            search={staffSearch}
+            filterMode={staffFilterMode}
+            month={staffMonth}
+            year={staffYear}
+            fromDate={staffFrom}
+            toDate={staffTo}
+            currentYear={currentYear}
+            onSearchChange={setStaffSearch}
+            onFilterModeChange={setStaffFilterMode}
+            onMonthChange={setStaffMonth}
+            onYearChange={setStaffYear}
+            onFromDateChange={setStaffFrom}
+            onToDateChange={setStaffTo}
+            onRefresh={() => setStaffRefreshKey((k) => k + 1)}
+          />
+        ) : (
+          <GroceryExpenseTab
+            records={groceryRecords}
+            loading={loadingGrocery}
+            search={grocerySearch}
+            filterMode={groceryFilterMode}
+            fromDate={groceryFrom}
+            toDate={groceryTo}
+            onSearchChange={setGrocerySearch}
+            onFilterModeChange={setGroceryFilterMode}
+            onFromDateChange={setGroceryFrom}
+            onToDateChange={setGroceryTo}
+            onRefresh={() => setGroceryRefreshKey((k) => k + 1)}
+          />
+        )}
+      </div>
     </>
   );
 }

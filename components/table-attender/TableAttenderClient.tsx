@@ -8,6 +8,7 @@ import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { DataTable, type DataTableHeader } from "@/components/ui/DataTable";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SoftButton } from "@/components/ui/SoftButton";
+import { SoftTabs } from "@/components/ui/SoftTabs";
 import { useToast } from "@/components/ui/Toaster";
 
 type EntityKind = "table" | "attender";
@@ -245,69 +246,58 @@ export function TableAttenderClient() {
         title="Table & Attender"
         subtitle="Configure dining tables and service attenders, and inspect their bills."
         actions={
-          <div
-            role="tablist"
-            aria-label="Table & Attender sections"
-            className="soft-recessed rounded-full p-1 flex items-center gap-1"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "table"}
-              onClick={() => handleTabChange("table")}
-              className={`rounded-full px-5 h-9 flex items-center gap-2 text-[13px] font-semibold transition-all duration-150 cursor-pointer ${activeTab === "table"
-                  ? "soft-extruded text-primary"
-                  : "text-on-surface-variant hover:text-on-surface"
-                }`}
-            >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-4 h-4"
-              >
-                <path d="M3 7h18" />
-                <path d="M5 7v12" />
-                <path d="M19 7v12" />
-                <path d="M8 12h8" />
-              </svg>
-              <span>Tables</span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "attender"}
-              onClick={() => handleTabChange("attender")}
-              className={`rounded-full px-5 h-9 flex items-center gap-2 text-[13px] font-semibold transition-all duration-150 cursor-pointer ${activeTab === "attender"
-                  ? "soft-extruded text-primary"
-                  : "text-on-surface-variant hover:text-on-surface"
-                }`}
-            >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-4 h-4"
-              >
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-              </svg>
-              <span>Attenders</span>
-            </button>
-          </div>
+          <SoftTabs<"table" | "attender">
+            ariaLabel="Table & Attender sections"
+            activeTab={activeTab}
+            onChange={handleTabChange}
+            tabs={[
+              {
+                id: "table",
+                label: "Tables",
+                icon: (
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="w-4 h-4"
+                  >
+                    <path d="M3 7h18" />
+                    <path d="M5 7v12" />
+                    <path d="M19 7v12" />
+                    <path d="M8 12h8" />
+                  </svg>
+                ),
+              },
+              {
+                id: "attender",
+                label: "Attenders",
+                icon: (
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="w-4 h-4"
+                  >
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                  </svg>
+                ),
+              },
+            ]}
+          />
         }
       />
 
-      <DataTable<NamedOption>
+      <div key={activeTab} className="tab-panel-enter">
+        <DataTable<NamedOption>
         ariaLabel={activeTab === "table" ? "Tables list" : "Attenders list"}
         toolbar={
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
@@ -392,6 +382,7 @@ export function TableAttenderClient() {
           onPageChange: setCurrentPage,
         }}
       />
+      </div>
 
       {modalState ? (
         <NameEntryModal
