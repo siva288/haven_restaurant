@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import mysql from "mysql2/promise";
 
 async function loadEnvLocal() {
-  const envPath = path.resolve(process.cwd(), ".env.local");
+  const envPath = path.resolve(process.cwd(), "../.env.local");
   try {
     const content = await fs.readFile(envPath, "utf8");
     for (const line of content.split(/\r?\n/)) {
@@ -24,7 +24,7 @@ async function loadEnvLocal() {
         process.env[key] = value;
       }
     }
-  } catch {
+  } catch (error) {
     // .env.local optional if variables are already in environment
   }
 }
@@ -48,13 +48,12 @@ function parseMysqlUrl(rawUrl) {
 
 async function main() {
   await loadEnvLocal();
-
   const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl) {
     throw new Error("DATABASE_URL is not set.");
   }
 
-  const schemaPath = path.resolve(process.cwd(), "db/schema.sql");
+  const schemaPath = path.resolve(process.cwd(), "../db/schema.sql");
   const schemaSql = await fs.readFile(schemaPath, "utf8");
 
   const connection = await mysql.createConnection({
