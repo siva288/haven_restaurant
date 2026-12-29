@@ -261,7 +261,11 @@ const menuSelectStyles: StylesConfig<MenuSelectOption, false> = {
   }),
 };
 
-const emptySubscribe = () => () => {};
+const DELETED_ENTITY_ID = -1;
+
+function emptySubscribe() {
+  return () => {};
+}
 
 function useIsMounted(): boolean {
   return useSyncExternalStore(
@@ -285,11 +289,23 @@ export function BillEditorClient({
   const [menuItems, setMenuItems] = useState<MenuItemOptionData[]>([]);
   const [tables, setTables] = useState<NamedOption[]>([]);
   const [attenders, setAttenders] = useState<NamedOption[]>([]);
+  const [deletedTableName, setDeletedTableName] = useState<string | null>(
+    initialBill && initialBill.tableId === null && initialBill.tableName
+      ? initialBill.tableName
+      : null
+  );
+  const [deletedAttenderName, setDeletedAttenderName] = useState<string | null>(
+    initialBill && initialBill.attenderId === null && initialBill.attenderName
+      ? initialBill.attenderName
+      : null
+  );
   const [selectedTableId, setSelectedTableId] = useState<number | null>(
-    initialBill?.tableId ?? null
+    initialBill?.tableId ??
+      (initialBill?.tableName ? DELETED_ENTITY_ID : null)
   );
   const [selectedAttenderId, setSelectedAttenderId] = useState<number | null>(
-    initialBill?.attenderId ?? null
+    initialBill?.attenderId ??
+      (initialBill?.attenderName ? DELETED_ENTITY_ID : null)
   );
   const [liveRestaurant, setLiveRestaurant] =
     useState<FullRestaurantSettings>(restaurant);
@@ -373,11 +389,30 @@ export function BillEditorClient({
         if (billRes && billRes.ok) {
           const billData = await billRes.json().catch(() => null);
           if (!cancelled && billData?.bill) {
+            const nextTableId: number | null = billData.bill.tableId ?? null;
+            const nextTableName: string | null = billData.bill.tableName ?? null;
+            const nextAttenderId: number | null =
+              billData.bill.attenderId ?? null;
+            const nextAttenderName: string | null =
+              billData.bill.attenderName ?? null;
+
             setItems(
               Array.isArray(billData.bill.items) ? billData.bill.items : []
             );
-            setSelectedTableId(billData.bill.tableId ?? null);
-            setSelectedAttenderId(billData.bill.attenderId ?? null);
+            setDeletedTableName(
+              nextTableId === null && nextTableName ? nextTableName : null
+            );
+            setSelectedTableId(
+              nextTableId ?? (nextTableName ? DELETED_ENTITY_ID : null)
+            );
+            setDeletedAttenderName(
+              nextAttenderId === null && nextAttenderName
+                ? nextAttenderName
+                : null
+            );
+            setSelectedAttenderId(
+              nextAttenderId ?? (nextAttenderName ? DELETED_ENTITY_ID : null)
+            );
           }
         }
       } finally {
@@ -446,34 +481,54 @@ export function BillEditorClient({
   const tableOptions: EntitySelectOption[] = useMemo(
     () => [
       { value: null, label: "No Table Selected" },
+      ...(deletedTableName
+        ? [{ value: DELETED_ENTITY_ID, label: `${deletedTableName} (Deleted)` }]
+        : []),
       ...tables.map((t) => ({ value: t.id, label: t.name })),
     ],
-    [tables]
+    [tables, deletedTableName]
   );
 
   const attenderOptions: EntitySelectOption[] = useMemo(
     () => [
       { value: null, label: "No Attender Selected" },
+      ...(deletedAttenderName
+        ? [
+            {
+              value: DELETED_ENTITY_ID,
+              label: `${deletedAttenderName} (Deleted)`,
+            },
+          ]
+        : []),
       ...attenders.map((a) => ({ value: a.id, label: a.name })),
     ],
-    [attenders]
+    [attenders, deletedAttenderName]
   );
 
-  const selectedTableName = useMemo(
-    () =>
+  const selectedTableName = useMemo(() => {
+    if (selectedTableId === DELETED_ENTITY_ID) return deletedTableName;
+    if (selectedTableId === null) return null;
+    return (
       tables.find((t) => t.id === selectedTableId)?.name ??
       initialBill?.tableName ??
-      null,
-    [tables, selectedTableId, initialBill?.tableName]
-  );
+      null
+    );
+  }, [tables, selectedTableId, deletedTableName, initialBill?.tableName]);
 
-  const selectedAttenderName = useMemo(
-    () =>
+  const selectedAttenderName = useMemo(() => {
+    if (selectedAttenderId === DELETED_ENTITY_ID) return deletedAttenderName;
+    if (selectedAttenderId === null) return null;
+    return (
       attenders.find((a) => a.id === selectedAttenderId)?.name ??
       initialBill?.attenderName ??
-      null,
-    [attenders, selectedAttenderId, initialBill?.attenderName]
-  );
+      null
+    );
+  }, [
+    attenders,
+    selectedAttenderId,
+    deletedAttenderName,
+    initialBill?.attenderName,
+  ]);
 
   const menuOptions: MenuSelectOption[] = useMemo(
     () =>
@@ -595,8 +650,16 @@ export function BillEditorClient({
         method: isEdit ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          tableId: selectedTableId,
-          attenderId: selectedAttenderId,
+          tableId:
+            selectedTableId === DELETED_ENTITY_ID ? null : selectedTableId,
+          attenderId:
+            selectedAttenderId === DELETED_ENTITY_ID
+              ? null
+              : selectedAttenderId,
+          preserveDeletedTable:
+            isEdit && selectedTableId === DELETED_ENTITY_ID,
+          preserveDeletedAttender:
+            isEdit && selectedAttenderId === DELETED_ENTITY_ID,
           items: items.map((line) => ({
             menuItemId: line.menuItemId,
             itemName: line.itemName,

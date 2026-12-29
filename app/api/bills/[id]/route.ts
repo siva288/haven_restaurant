@@ -142,16 +142,36 @@ export async function PATCH(
 
     const tableId = parseOptionalId(body?.tableId);
     const attenderId = parseOptionalId(body?.attenderId);
+    const preserveDeletedTable = body?.preserveDeletedTable === true;
+    const preserveDeletedAttender = body?.preserveDeletedAttender === true;
 
     const pool = getPool();
     const connection = await pool.getConnection();
     try {
       await connection.beginTransaction();
 
-      const [computedItems, { tableName, attenderName }] = await Promise.all([
+      const [computedItems, resolvedNames, existingRows] = await Promise.all([
         resolveBillItemsWithCategories(connection, items),
         resolveTableAndAttenderNames(connection, tableId, attenderId),
+        preserveDeletedTable || preserveDeletedAttender
+          ? connection.execute<RowDataPacket[]>(
+              `SELECT table_name, attender_name FROM bills WHERE id = ? LIMIT 1`,
+              [billId]
+            )
+          : Promise.resolve(null),
       ]);
+
+      const existingBill = existingRows?.[0]?.[0] as
+        | { table_name?: string | null; attender_name?: string | null }
+        | undefined;
+      const tableName =
+        tableId === null && preserveDeletedTable
+          ? (existingBill?.table_name ?? null)
+          : resolvedNames.tableName;
+      const attenderName =
+        attenderId === null && preserveDeletedAttender
+          ? (existingBill?.attender_name ?? null)
+          : resolvedNames.attenderName;
       const totalItems = computedItems.reduce((sum, i) => sum + i.quantity, 0);
       const totalAmount = Number(
         computedItems.reduce((sum, i) => sum + i.amount, 0).toFixed(2)
