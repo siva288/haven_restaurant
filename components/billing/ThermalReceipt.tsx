@@ -35,12 +35,14 @@ export function ThermalReceipt({
     <div className="hidden print:block w-[72mm] mx-auto bg-white text-black font-mono text-[11px] leading-[1.4]">
       <div className="text-center space-y-1">
         {restaurant.logoUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={restaurant.logoUrl}
-            alt={restaurant.restaurantName}
-            className="w-12 h-12 mx-auto object-contain grayscale contrast-150 mb-1"
-          />
+          <div className="w-14 h-14 mx-auto rounded-full overflow-hidden mb-1">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={restaurant.logoUrl}
+              alt={restaurant.restaurantName}
+              className="w-full h-full object-cover"
+            />
+          </div>
         ) : null}
         <p className="text-[14px] font-bold uppercase tracking-wide">
           {restaurant.restaurantName}
