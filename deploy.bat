@@ -240,7 +240,7 @@ goto WAIT_SERVER
 echo.
 echo [8/8] Opening application...
 
-start "" chrome "%URL%"
+open -a "Google Chrome" --args --kiosk --kiosk-printing "$URL"
 
 echo.
 echo ==========================================
